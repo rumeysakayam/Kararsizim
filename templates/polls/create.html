@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Anket oluştur · Kararsızım{% endblock %}
+{% block content %}
+<div class="narrow">
+    <a class="back" href="{% url 'home' %}"><span aria-hidden="true">←</span> Anketlere dön</a>
+    <section class="card panel">
+        <h1>Anket oluştur</h1>
+        <p class="muted">Sorunu yaz ve 2–5 seçenek ekle.</p>
+        <form method="post" data-poll-form>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                {% if forloop.first %}
+                    <div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+                    <fieldset class="option-fields"><legend>Seçenekler</legend>
+                {% else %}
+                    <div class="field option-field" data-option>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+                {% endif %}
+            {% endfor %}
+                <div class="option-actions" data-option-actions hidden>
+                    <button class="button secondary" type="button" data-add>+ Seçenek ekle</button>
+                    <button class="button ghost" type="button" data-remove>Son seçeneği kaldır</button>
+                </div>
+                <p class="sr-only" data-options-status role="status"></p>
+            </fieldset>
+            <noscript><p class="muted">Kullanmadığın seçenek alanlarını boş bırakabilirsin.</p></noscript>
+            <button class="button primary" type="submit">Anketi yayınla</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

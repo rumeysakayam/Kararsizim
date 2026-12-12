@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ poll.question }} · Kararsızım{% endblock %}
+{% block content %}
+<div class="narrow">
+    <a class="back" href="{% url 'home' %}"><span aria-hidden="true">←</span> Anketlere dön</a>
+    <article class="card panel">
+        <p class="meta"><strong>{{ poll.author.username }}</strong><span aria-hidden="true">·</span><time datetime="{{ poll.created_at|date:'c' }}">{{ poll.created_at|date:"j F Y H:i" }}</time></p>
+        <h1>{{ poll.question }}</h1>
+        {% if current_vote %}
+            <p class="notice success"><strong>Oyun kaydedildi.</strong> Seçimin: {{ current_vote.option.text }}</p>
+        {% else %}
+            <form method="post" action="{% url 'poll_vote' poll.pk %}">
+                {% csrf_token %}
+                <fieldset class="vote-options">
+                    <legend>Bir seçenek işaretle</legend>
+                    {% for option in options %}
+                        <label class="vote-option"><input type="radio" name="option" value="{{ option.pk }}" required><span>{{ option.text }}</span></label>
+                    {% endfor %}
+                </fieldset>
+                <p class="muted">Bir tarayıcıdan anket başına bir oy kullanabilirsin.</p>
+                <button class="button primary" type="submit">Oy ver</button>
+            </form>
+        {% endif %}
+    </article>
+    <section class="card panel" aria-labelledby="results">
+        <div class="results-head"><h2 id="results">Sonuçlar</h2><span class="count">Toplam {{ total }} oy</span></div>
+        <ul class="results">
+            {% for option in options %}
+                <li>
+                    <div class="result-label"><strong>{{ option.text }}</strong><span>{{ option.total }} oy · %{{ option.percent }}</span></div>
+                    <progress max="100" value="{{ option.percent }}" aria-hidden="true"></progress>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+    <section class="card panel" data-share>
+        <label for="share-url">Anket bağlantısı</label>
+        <div class="share-row">
+            <input id="share-url" data-share-url type="url" value="{{ share_url }}" readonly>
+            <button class="button secondary" data-copy hidden type="button">Bağlantıyı kopyala</button>
+        </div>
+        <p class="muted share-status" data-share-status role="status"></p>
+    </section>
+</div>
+{% endblock %}

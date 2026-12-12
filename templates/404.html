@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Sayfa bulunamadı · Kararsızım{% endblock %}
+{% block content %}
+<section class="card panel narrow">
+    <h1>Sayfa bulunamadı</h1>
+    <p>Bu bağlantıda bir anket bulamadık.</p>
+    <a class="button primary" href="{% url 'home' %}">Anketlere dön</a>
+</section>
+{% endblock %}
